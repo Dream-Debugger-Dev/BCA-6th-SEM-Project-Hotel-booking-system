@@ -1,0 +1,215 @@
+/* =====================================================================
+   StayEase Hotels - custom styles
+   Layered on top of Bootstrap 5. Kept intentionally small and readable.
+   ===================================================================== */
+
+:root {
+    --brand-dark: #17283d;
+    --brand-accent: #f0ad4e;
+    --brand-soft: #f5f7fa;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--brand-soft);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #2b3445;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* ---------- Brand colours ---------- */
+
+.bg-dark-brand {
+    background-color: var(--brand-dark) !important;
+}
+
+.text-brand {
+    color: var(--brand-dark) !important;
+}
+
+.navbar-brand i {
+    color: var(--brand-accent);
+}
+
+/* ---------- Hero / banner ---------- */
+
+.hero {
+    background: linear-gradient(135deg, #17283d 0%, #24405e 60%, #2f5c86 100%);
+    color: #fff;
+    padding: 4rem 0 5rem;
+}
+
+.hero h1 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* Search panel that overlaps the hero section */
+.search-card {
+    margin-top: -3.5rem;
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(23, 40, 61, 0.15);
+}
+
+/* ---------- Room cards ---------- */
+
+.room-card {
+    border: 0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 0.25rem 0.75rem rgba(23, 40, 61, 0.08);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.room-card:hover,
+.room-card:focus-within {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(23, 40, 61, 0.16);
+}
+
+.room-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background-color: #e9eef5;
+}
+
+.room-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brand-dark);
+}
+
+.amenity-chip {
+    display: inline-block;
+    background-color: #eef2f7;
+    color: #4a5568;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    margin: 0 0.25rem 0.25rem 0;
+}
+
+/* ---------- Detail page gallery ---------- */
+
+.room-hero-img {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    background-color: #e9eef5;
+}
+
+/* ---------- Generic helpers ---------- */
+
+.section-title {
+    font-weight: 700;
+    color: var(--brand-dark);
+}
+
+.card-soft {
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(23, 40, 61, 0.08);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+}
+
+.summary-row.total {
+    border-top: 1px solid #dee2e6;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* ---------- Admin layout ---------- */
+
+.admin-sidebar {
+    background-color: var(--brand-dark);
+    min-height: calc(100vh - 56px);
+}
+
+.admin-sidebar .nav-link {
+    color: #c7d2e0;
+    border-radius: 0.375rem;
+    margin-bottom: 0.15rem;
+    padding: 0.6rem 0.9rem;
+}
+
+.admin-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.admin-sidebar .nav-link.active {
+    background-color: var(--brand-accent);
+    color: #17283d;
+    font-weight: 600;
+}
+
+.stat-card {
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(23, 40, 61, 0.08);
+}
+
+.stat-card .stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-card .stat-icon {
+    font-size: 1.75rem;
+    opacity: 0.35;
+}
+
+/* ---------- Auth screens ---------- */
+
+.auth-wrapper {
+    max-width: 460px;
+    margin: 3rem auto;
+}
+
+/* ---------- Print (useful for report screenshots) ---------- */
+
+@media print {
+    .navbar,
+    footer,
+    .btn,
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 575.98px) {
+    .hero {
+        padding: 2.5rem 0 3.5rem;
+    }
+
+    .search-card {
+        margin-top: -2rem;
+    }
+
+    .room-card img {
+        height: 170px;
+    }
+}

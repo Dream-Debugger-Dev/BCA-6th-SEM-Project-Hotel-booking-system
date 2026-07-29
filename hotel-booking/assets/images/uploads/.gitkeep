@@ -1,0 +1,2 @@
+Room images uploaded through the admin panel are stored in this folder.
+The folder itself is versioned, its contents are ignored by git.

@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------
+# Project documents (kept local only)
+#
+# NOTE: this GitHub repository is PUBLIC. The synopsis files contain
+# handwritten signatures and the project guide's personal contact
+# details (phone number, e-mail, home address), so they are NOT
+# published here. They remain on the local disk.
+# If you later make the repository private, you can remove these
+# three lines to version the documents as well.
+# ---------------------------------------------------------------
+Synopsis/
+*.pdf
+*.docx
+~$*
+
+# ---------------------------------------------------------------
+# Uploaded room images (added at runtime through the admin panel)
+# ---------------------------------------------------------------
+hotel-booking/assets/images/uploads/*
+!hotel-booking/assets/images/uploads/.gitkeep
+
+# ---------------------------------------------------------------
+# OS / editor noise
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# ---------------------------------------------------------------
+# Logs / temp
+# ---------------------------------------------------------------
+*.log
+*.tmp
