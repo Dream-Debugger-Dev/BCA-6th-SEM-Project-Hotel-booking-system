@@ -9,8 +9,10 @@
 # three lines to version the documents as well.
 # ---------------------------------------------------------------
 Synopsis/
+Project Report/
 *.pdf
 *.docx
+*.pptx
 ~$*
 
 # ---------------------------------------------------------------
@@ -18,6 +20,11 @@ Synopsis/
 # ---------------------------------------------------------------
 hotel-booking/assets/images/uploads/*
 !hotel-booking/assets/images/uploads/.gitkeep
+
+# ---------------------------------------------------------------
+# Local static design preview (generated, not part of the app)
+# ---------------------------------------------------------------
+hotel-booking/_preview-home.html
 
 # ---------------------------------------------------------------
 # OS / editor noise
