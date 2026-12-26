@@ -28,7 +28,8 @@ manages rooms, bookings and reports from a separate admin panel.
 | Editor | Visual Studio Code |
 
 **Requirements:** XAMPP 8.1 or newer (PHP **8.1+** is required — the code uses
-`match` expressions and the `never` return type). XAMPP 8.2.x is recommended.
+`match` expressions and the `never` return type). Enable `pdo_mysql` and
+`mbstring` in XAMPP. XAMPP 8.2.x is recommended.
 
 ---
 
@@ -197,6 +198,8 @@ never block a room.
 - **CSRF:** every state-changing form includes a token that is verified on the
   server.
 - **Session safety:** the session ID is regenerated on login and logout.
+- **Session cookies:** HTTP-only and SameSite=Lax, with Secure enabled when
+  the site runs over HTTPS.
 - **Access control:** customer pages use `requireLogin()`; every admin page
   enforces `requireAdmin()`. Bookings are always filtered by the owner's
   `user_id` so one guest cannot read or cancel another's booking.
@@ -206,13 +209,27 @@ never block a room.
 - **Race conditions:** the booking insert runs inside a transaction that locks
   the room row (`SELECT ... FOR UPDATE`) and re-checks availability, so the last
   unit cannot be sold twice.
+- **Admin status changes:** activating a booking takes the same room lock and
+  rechecks capacity for its dates. The payments table allows one payment per
+  booking.
 
 > The payment screen is **simulated**. No real gateway is contacted and no card
 > data is stored — only the method, amount, status and a generated reference.
 
 ---
 
-## 8. Testing checklist
+## 8. Automated checks and testing checklist
+
+Run the database-independent PHP business-rule checks from the application
+folder:
+
+```bash
+php tests/run.php
+```
+
+The script covers strict date parsing, stay length, status labels, HTML escaping
+and currency formatting. Database-backed workflows still require XAMPP and the
+manual checks below.
 
 Run through this after setting the project up:
 
@@ -247,16 +264,16 @@ Run through this after setting the project up:
 
 ## 9. Verification status
 
-The code was written and statically verified on a machine where Apache could not
-be started, so:
+The source includes a lightweight PHP business-rule test script. Environment
+verification must use a machine with PHP, Apache and MySQL available. At the
+time of this revision, the editing environment did not provide PHP or a running
+XAMPP stack, so:
 
-- **Verified:** all PHP files pass `php -l` (syntax); helper functions
-  (date validation, night calculation, formatting, escaping, CSRF token) were
-  executed and produce correct results on PHP 8.2.12; every `require`/`include`
-  path resolves.
-- **Not yet verified:** end-to-end behaviour in a browser and the SQL import,
-  because that needs a running Apache + MySQL. Follow the testing checklist in
-  section 8 after setup.
+- **Not run here:** `php -l`, `php tests/run.php`, SQL import, browser workflows,
+  and responsive checks. Run the checklist above after setup and record actual
+  outcomes in the report appendix.
+- **Environment-dependent:** browser workflows and SQL import need Apache and
+  MySQL. No result should be marked passed until someone runs it.
 
 ---
 

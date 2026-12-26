@@ -34,8 +34,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('bookings.php');
         }
 
-        $stmt = db()->prepare('UPDATE bookings SET status = :status WHERE id = :id');
-        $stmt->execute([':status' => $status, ':id' => $bookingId]);
+        $pdo = db();
+        $pdo->beginTransaction();
+
+        try {
+            // Serialize status changes with customer bookings for the same room.
+            $stmt = $pdo->prepare('SELECT quantity, status FROM rooms WHERE id = :id FOR UPDATE');
+            $stmt->execute([':id' => $booking['room_id']]);
+            $room = $stmt->fetch();
+
+            if (in_array($status, ['pending', 'confirmed', 'checked_in'], true)) {
+                $takenByOthers = bookedUnits(
+                    (int) $booking['room_id'],
+                    $booking['check_in'],
+                    $booking['check_out'],
+                    $bookingId
+                );
+
+                if ($room['status'] !== 'available' || $takenByOthers >= (int) $room['quantity']) {
+                    $pdo->rollBack();
+                    setFlash('warning', 'This booking cannot be activated because the room is unavailable or fully booked for those dates.');
+                    redirect('bookings.php');
+                }
+            }
+
+            $stmt = $pdo->prepare('UPDATE bookings SET status = :status WHERE id = :id');
+            $stmt->execute([':status' => $status, ':id' => $bookingId]);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            setFlash('danger', 'The booking status could not be updated. Please try again.');
+            redirect('bookings.php');
+        }
 
         setFlash('success', 'Booking #' . $bookingId . ' marked as ' . labelize($status) . '.');
         redirect('bookings.php');

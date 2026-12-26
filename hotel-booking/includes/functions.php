@@ -8,6 +8,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/db.php';
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Keep session cookies inaccessible to JavaScript and limit cross-site
+    // delivery. XAMPP runs over HTTP by default; enable Secure automatically
+    // when the deployment uses HTTPS.
+    ini_set('session.use_strict_mode', '1');
+    session_set_cookie_params([
+        'httponly' => true,
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'samesite' => 'Lax',
+        'path'     => '/',
+    ]);
     session_start();
 }
 
@@ -177,8 +187,8 @@ function verifyCsrf(): void
  */
 function nightsBetween(string $checkIn, string $checkOut): int
 {
-    $in  = date_create($checkIn);
-    $out = date_create($checkOut);
+    $in  = strictDate($checkIn);
+    $out = strictDate($checkOut);
 
     if (!$in || !$out || $out <= $in) {
         return 0;
@@ -194,8 +204,8 @@ function nightsBetween(string $checkIn, string $checkOut): int
  */
 function validateDates(string $checkIn, string $checkOut): ?string
 {
-    $in  = date_create($checkIn);
-    $out = date_create($checkOut);
+    $in  = strictDate($checkIn);
+    $out = strictDate($checkOut);
 
     if (!$in || !$out) {
         return 'Please choose a valid check-in and check-out date.';
@@ -218,6 +228,19 @@ function validateDates(string $checkIn, string $checkOut): ?string
     return null;
 }
 
+/** Parses only a real calendar date written as YYYY-MM-DD. */
+function strictDate(string $value): ?DateTimeImmutable
+{
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    $errors = DateTimeImmutable::getLastErrors();
+
+    if (!$date || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+        return null;
+    }
+
+    return $date->format('Y-m-d') === $value ? $date : null;
+}
+
 /**
  * Counts how many units of a room are already taken for a date range.
  *
@@ -225,7 +248,7 @@ function validateDates(string $checkIn, string $checkOut): ?string
  * AND existing.check_out > requested.check_in.  Cancelled and
  * checked-out bookings never block a room.
  */
-function bookedUnits(int $roomId, string $checkIn, string $checkOut): int
+function bookedUnits(int $roomId, string $checkIn, string $checkOut, ?int $excludeBookingId = null): int
 {
     $sql = 'SELECT COALESCE(SUM(1), 0)
             FROM bookings
@@ -234,12 +257,20 @@ function bookedUnits(int $roomId, string $checkIn, string $checkOut): int
               AND check_in  < :check_out
               AND check_out > :check_in';
 
+    if ($excludeBookingId !== null) {
+        $sql .= ' AND id <> :exclude_booking_id';
+    }
+
     $stmt = db()->prepare($sql);
-    $stmt->execute([
+    $params = [
         ':room_id'   => $roomId,
         ':check_out' => $checkOut,
         ':check_in'  => $checkIn,
-    ]);
+    ];
+    if ($excludeBookingId !== null) {
+        $params[':exclude_booking_id'] = $excludeBookingId;
+    }
+    $stmt->execute($params);
 
     return (int) $stmt->fetchColumn();
 }

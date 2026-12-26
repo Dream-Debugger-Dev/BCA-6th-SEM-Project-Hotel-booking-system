@@ -96,7 +96,7 @@ CREATE TABLE bookings (
 -- ---------------------------------------------------------------------
 CREATE TABLE payments (
     id         INT AUTO_INCREMENT PRIMARY KEY,
-    booking_id INT            NOT NULL,
+    booking_id INT            NOT NULL UNIQUE,
     amount     DECIMAL(10, 2) NOT NULL,
     method     ENUM('card', 'pay_at_hotel') NOT NULL,
     status     ENUM('paid', 'pending')      NOT NULL DEFAULT 'pending',
